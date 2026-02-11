@@ -23,12 +23,10 @@ class InferenceEngine(ABC):
     description: str = "Base inference engine"
 
     def __init__(self, model: GPT):
-        # Ensure model is on GPU if available
-        if torch.cuda.is_available() and next(model.parameters()).device.type == 'cpu':
-            self.model = model.to('cuda')
-        else:
-            self.model = model
+        # Keep model on its current device
+        self.model = model
         self.config = model.config
+        self.device = next(model.parameters()).device
 
         # Track timing stats
         self._last_ttft = 0.0

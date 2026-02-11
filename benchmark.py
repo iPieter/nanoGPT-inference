@@ -25,22 +25,22 @@ import inference
 
 # -----------------------------------------------------------------------------
 # Configuration
-engines = inference.list_engines().keys()  # which engines to benchmark (can be multiple)
-#engines = ['sampling']
+#engines = inference.list_engines().keys()  # which engines to benchmark (can be multiple)
+engines = ['baseline', 'kv_cache']
 compare = False  # compare multiple engines side-by-side
 init_from = 'gpt2'  # 'resume' or gpt2 variant
 out_dir = 'out'
 prompt_lengths = [32]  # list of prompt lengths to test
-batch_sizes = [2**i for i in range(10)]  # list of batch sizes to test, default 1 to 512
+batch_sizes = [2**i for i in range(6)]  # list of batch sizes to test, default 1 to 512
 max_new_tokens = 100  # tokens to generate per sample
-num_runs = 5  # number of runs to average over
-warmup_runs = 10  # warmup runs (not counted)
-device = 'cuda'  # 'cpu', 'cuda', 'cuda:0', etc.
+num_runs = 2  # number of runs to average over
+warmup_runs = 1  # warmup runs (not counted)
+device = 'mps'  # 'cpu', 'cuda', 'cuda:0', etc.
 dtype = 'bfloat16' if torch.cuda.is_available() and torch.cuda.is_bf16_supported() else 'float16'
 compile = False  # compile model for speed
 seed = 1337
 randomize_order = True  # randomize engine execution order to avoid bias
-cooldown_seconds = 10  # seconds to wait between engines (e.g., 180 for 3 min)
+cooldown_seconds = 5  # seconds to wait between engines (e.g., 180 for 3 min)
 save_results = True  # save results to JSON
 results_dir = 'benchmark_results'  # where to save results
 plot_dir = 'plots'  # where to save plots
@@ -55,7 +55,7 @@ torch.cuda.manual_seed(seed)
 torch.backends.cuda.matmul.allow_tf32 = True
 torch.backends.cudnn.allow_tf32 = True
 
-device_type = 'cuda' if 'cuda' in device else 'cpu'
+device_type = 'mps' if 'mps' in device else 'cpu'
 ptdtype = {'float32': torch.float32, 'bfloat16': torch.bfloat16, 'float16': torch.float16}[dtype]
 ctx = nullcontext() if device_type == 'cpu' else torch.amp.autocast(device_type=device_type, dtype=ptdtype)
 

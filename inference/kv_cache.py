@@ -68,13 +68,13 @@ class KVCacheEngine(InferenceEngine):
     description = "KV cache (no recomputation of past keys/values)"
 
     def __init__(self, model):
+        # Save device before deep copy
+        model_device = next(model.parameters()).device
         super().__init__(copy.deepcopy(model))
-        # Move original model to CPU to save GPU memory
-        model.to('cpu')
 
         # We modify our transformer's attention to the cached variant
         for block in self.model.transformer.h:
-            cached_attn = CachedSelfAttention(self.config).to("cuda" if torch.cuda.is_available() else "cpu")
+            cached_attn = CachedSelfAttention(self.config).to(self.device)
             cached_attn.load_state_dict(block.attn.state_dict())
             block.attn = cached_attn
 
